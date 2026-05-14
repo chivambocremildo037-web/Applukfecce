@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SocialSphere - Rede Social Avançada</title>
+    <!-- Font Awesome 6 (Free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        /* Layout principal */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #f0f2f5;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .nav-icons {
+            display: flex;
+            gap: 28px;
+        }
+        .nav-icons i {
+            font-size: 1.5rem;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-icons i:hover, .nav-icons .active-nav {
+            color: #3b82f6;
+        }
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Grid: feed + mensagens */
+        .main-grid {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            gap: 20px;
+            padding: 20px 24px;
+        }
+
+        /* Feed (esquerda/centro) */
+        .feed-section {
+            flex: 2;
+            overflow-y: auto;
+            padding-right: 8px;
+            scrollbar-width: thin;
+        }
+
+        /* Caixa de criar postagem */
+        .create-post {
+            background: white;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .post-input-area {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .post-input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 1rem;
+            outline: none;
+        }
+        .media-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 14px;
+            padding-top: 8px;
+            border-top: 1px solid #edf2f7;
+        }
+        .media-btn {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+        .media-btn:hover {
+            background: #f1f5f9;
+        }
+
+        /* Postagens */
+        .post-card {
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .post-header {
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1e293b;
+        }
+        .post-name {
+            font-weight: 600;
+        }
+        .post-time {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+        .post-media {
+            max-height: 500px;
+            display: flex;
+            justify-content: center;
+            background: #0000000d;
+        }
+        .post-media img, .post-media video {
+            max-width: 100%;
+            max-height: 480px;
+            object-fit: contain;
+        }
+        .post-actions {
+            padding: 12px 18px;
+            display: flex;
+            gap: 28px;
+            border-top: 1px solid #edf2f7;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        /* Painel de Mensagens (barra lateral direita) */
+        .messages-panel {
+            flex: 1;
+            background: white;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            max-width: 360px;
+        }
+        .messages-header {
+            padding: 18px;
+            border-bottom: 1px solid #eef2ff;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .chat-item:hover, .chat-active {
+            background: #f1f5f9;
+        }
+        .chat-avatar {
+            width: 44px;
+            height: 44px;
+            background: #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .chat-info {
+            flex: 1;
+        }
+        .chat-name {
+            font-weight: 600;
+        }
+        .chat-last-msg {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        .chat-input-area {
+            padding: 14px;
+            border-top: 1px solid #eef2ff;
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 30px;
+            border: 1px solid #e2e8f0;
+            outline: none;
+        }
+
+        /* Modal de efeitos / gravação live */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #1e1e2f;
+            width: 90%;
+            max-width: 700px;
+            border-radius: 32px;
+            padding: 24px;
+            color: white;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-size: 1.4rem;
+        }
+        .effects-toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .effect-btn {
+            background: #334155;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+        }
+        .live-video {
+            background: black;
+            border-radius: 24px;
+            text-align: center;
+            margin: 16px 0;
+        }
+        video, canvas {
+            width: 100%;
+            border-radius: 20px;
+            background: #000;
+        }
+        button {
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: #3b82f6;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+        }
+        .footer-note {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 12px;
+            color: #5b6e8c;
+        }
+        @media (max-width: 800px) {
+            .main-grid { flex-direction: column; }
+            .messages-panel { max-width: 100%; margin-top: 16px; max-height: 380px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="top-bar">
+        <div class="logo"><i class="fab fa-fort-awesome"></i> SocialSphere</div>
+        <div class="nav-icons">
+            <i class="fas fa-home active-nav"></i>
+            <i class="fas fa-compass"></i>
+            <i class="fas fa-video"></i>
+            <i class="fas fa-bell"></i>
+        </div>
+        <div class="user-avatar">JS</div>
+    </div>
+
+    <div class="main-grid">
+        <!-- FEED com upload e gravação -->
+        <div class="feed-section" id="feedSection">
+            <div class="create-post">
+                <div class="post-input-area">
+                    <div class="user-avatar" style="width:44px;height:44px;">U</div>
+                    <input type="text" id="postCaptionInput" placeholder="O que está acontecendo, usuário?">
+                </div>
+                <div class="media-buttons">
+                    <button class="media-btn" id="uploadPhotoBtn"><i class="fas fa-image"></i> Foto</button>
+                    <button class="media-btn" id="uploadVideoBtn"><i class="fas fa-video"></i> Vídeo</button>
+                    <button class="media-btn" id="openEffectsModalBtn"><i class="fas fa-magic"></i> Efeitos</button>
+                    <button class="media-btn" id="openLiveStreamBtn"><i class="fas fa-broadcast-tower"></i> Live / Áudio</button>
+                </div>
+            </div>
+            <div id="postsContainer"></div>
+        </div>
+
+        <!-- PAINEL DE MENSAGENS -->
+        <div class="messages-panel">
+            <div class="messages-header"><i class="fas fa-comments"></i> Mensagens Globais</div>
+            <div class="chat-list" id="chatList">
+                <!-- contatos gerados dinamicamente -->
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="messageInput" placeholder="Digite mensagem...">
+                <button id="sendMsgBtn" style="background:#3b82f6; border:none; width:40px; border-radius:40px; color:white;"><i class="fas fa-paper-plane"></i></button>
+            </div>
+            <div class="footer-note">Conecte-se com o mundo 🌍</div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE EFEITOS (Filtros em imagem/vídeo + gravação de vídeo/áudio ao vivo) -->
+<div id="effectsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>🎨 Estúdio de Efeitos e Live</span>
+            <button id="closeEffectsModal" style="background:none; border:none; color:white; font-size:1.8rem;">&times;</button>
+        </div>
+        <div>
+            <p style="margin-bottom:12px;">Aplique filtros na sua mídia ou grave ao vivo</p>
+            <div class="effects-toolbar">
+                <button class="effect-btn" data-filter="grayscale">Escala Cinza</button>
+                <button class="effect-btn" data-filter="sepia">Sépia</button>
+                <button class="effect-btn" data-filter="brightness">Mais Brilho</button>
+                <button class="effect-btn" data-filter="contrast">Alto Contraste</button>
+                <button class="effect-btn" id="startVideoRecordBtn">🎥 Gravar Vídeo</button>
+                <button class="effect-btn" id="startAudioRecordBtn">🎙️ Gravar Áudio</button>
+                <button class="effect-btn" id="stopRecordBtn" style="background:#dc2626;">⏹️ Parar</button>
+            </div>
+            <div id="livePreviewArea" class="live-video">
+                <video id="liveVideoPreview" autoplay muted playsinline style="width:100%; max-height:320px; background:#000;"></video>
+                <canvas id="effectCanvas" style="display:none;"></canvas>
+                <audio id="audioPlayback" controls style="width:100%; margin-top:10px; display:none;"></audio>
+            </div>
+            <div style="margin-top:20px;">
+                <button id="applyFilterToUploadBtn" class="btn-primary">📸 Aplicar filtro na última mídia</button>
+                <button id="postLiveVideoBtn" class="btn-primary" style="background:#10b981;">Publicar Live/Áudio no Feed</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ------------------- SIMULAÇÃO DE REDE SOCIAL -------------------
+    let posts = [];           // armazena posts: {id, type, src, caption, timestamp, filterApplied}
+    let messages = [];       // mensagens globais entre usuários fictícios
+    let contacts = ["Ana Silva", "Carlos Lima", "Mariana Costa", "Ravi Kumar", "Sophia Chen"];
+    let currentUser = "João Silva";
+    
+    let mediaStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let lastUploadedMedia = null;   // {file, type, url}
+    let currentFilter = null;
+    let liveVideoElement = document.getElementById('liveVideoPreview');
+    let effectCanvas = document.getElementById('effectCanvas');
+    let ctx = effectCanvas.getContext('2d');
+
+    // Elementos do DOM
+    const postsContainer = document.getElementById('postsContainer');
+    const chatListDiv = document.getElementById('chatList');
+    const messageInput = document.getElementById('messageInput');
+    const sendMsgBtn = document.getElementById('sendMsgBtn');
+    const postCaptionInput = document.getElementById('postCaptionInput');
+
+    // Carregar exemplos iniciais
+    function initSamplePosts() {
+        posts.push({ id: Date.now()+1, type: 'image', src: 'https://picsum.photos/id/1015/500/400', caption: 'Montanhas incríveis! 📷', timestamp: new Date().toLocaleString(), filterApplied: 'none' });
+        posts.push({ id: Date.now()+2, type: 'video', src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', caption: 'Momento épico 🎬', timestamp: new Date().toLocaleString(), filterApplied: 'none' });
+        renderPosts();
+    }
+
+    function renderPosts() {
+        if(!postsContainer) return;
+        postsContainer.innerHTML = '';
+        posts.forEach(post => {
+            const postDiv = document.createElement('div');
+            postDiv.className = 'post-card';
+            let mediaHtml = '';
+            if(post.type === 'image') {
+                mediaHtml = `<div class="post-media"><img src="${post.src}" alt="post image" style="filter: ${post.filterApplied !== 'none' ? post.filterApplied : 'none'}"></div>`;
+            } else if(post.type === 'video') {
+                mediaHtml = `<div class="post-media"><video src="${post.src}" controls style="filter: ${post.filterApplied !== 'none' ? post.filterApplied : 'none'}"></video></div>`;
+            } else if(post.type === 'live') {
+                mediaHtml = `<div class="post-media"><video src="${post.src}" controls style="max-height:300px;"></video><span style="padding:8px;">🔴 Transmissão ao vivo gravada</span></div>`;
+            }
+            postDiv.innerHTML = `
+                <div class="post-header">
+                    <div class="post-avatar">${currentUser.charAt(0)}</div>
+                    <div><div class="post-name">${currentUser}</div><div class="post-time">${post.timestamp}</div></div>
+                </div>
+                ${mediaHtml}
+                <div class="post-caption" style="padding: 8px 18px; font-weight:500;">${post.caption}</div>
+                <div class="post-actions">
+                    <button class="action-btn"><i class="far fa-heart"></i> Curtir</button>
+                    <button class="action-btn"><i class="far fa-comment"></i> Comentar</button>
+                </div>
+            `;
+            postsContainer.appendChild(postDiv);
+        });
+        if(posts.length===0) postsContainer.innerHTML = '<div style="text-align:center; padding:2rem;">Nenhuma postagem, compartilhe algo!</div>';
+    }
+
+    // Enviar mensagem global
+    function addMessage(sender, text) {
+        messages.push({ sender, text, time: new Date().toLocaleTimeString() });
+        renderChatList();
+    }
+
+    function renderChatList() {
+        chatListDiv.innerHTML = '';
+        contacts.forEach(contact => {
+            const lastMsg = messages.filter(m => m.sender === contact).pop()?.text || 'Nenhuma mensagem ainda';
+            const chatItem = document.createElement('div');
+            chatItem.className = 'chat-item';
+            chatItem.innerHTML = `
+                <div class="chat-avatar">${contact.charAt(0)}</div>
+                <div class="chat-info">
+                    <div class="chat-name">${contact}</div>
+                    <div class="chat-last-msg">${lastMsg.substring(0,30)}</div>
+                </div>
+            `;
+            chatItem.onclick = () => { messageInput.placeholder = `Enviar para ${contact}...`; messageInput.dataset.to = contact; };
+            chatListDiv.appendChild(chatItem);
+        });
+        // adicionar mensagens do sistema para usuário atual também
+        const sysLast = messages.filter(m => m.sender === currentUser).pop();
+        const selfItem = document.createElement('div');
+        selfItem.className = 'chat-item';
+        selfItem.innerHTML = `<div class="chat-avatar">${currentUser.charAt(0)}</div><div class="chat-info"><div class="chat-name">${currentUser} (você)</div><div class="chat-last-msg">${sysLast ? sysLast.text : 'Toque para enviar'}</div></div>`;
+        selfItem.onclick = () => { messageInput.placeholder = `Enviar mensagem como ${currentUser}...`; messageInput.dataset.to = currentUser; };
+        chatListDiv.prepend(selfItem);
+    }
+
+    sendMsgBtn.addEventListener('click', () => {
+        const target = messageInput.dataset.to || "Geral";
+        const msgText = messageInput.value.trim();
+        if(!msgText) return;
+        addMessage(currentUser, `Para ${target}: ${msgText}`);
+        messageInput.value = '';
+    });
+
+    // Upload de arquivos
+    function uploadMedia(type, accept) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = accept;
+        input.onchange = (e) => {
+            const file = e.target.files[0];
+            if(!file) return;
+            const url = URL.createObjectURL(file);
+            lastUploadedMedia = { file, type, url };
+            const caption = postCaptionInput.value.trim() || "Nova publicação";
+            const newPost = { id: Date.now(), type: type, src: url, caption: caption, timestamp: new Date().toLocaleString(), filterApplied: 'none' };
+            posts.unshift(newPost);
+            renderPosts();
+            postCaptionInput.value = '';
+        };
+        input.click();
+    }
+    document.getElementById('uploadPhotoBtn').onclick = () => uploadMedia('image', 'image/*');
+    document.getElementById('uploadVideoBtn').onclick = () => uploadMedia('video', 'video/*');
+
+    // MODAL efeitos + gravação live
+    const modal = document.getElementById('effectsModal');
+    const openEffectsBtn = document.getElementById('openEffectsModalBtn');
+    const closeModal = document.getElementById('closeEffectsModal');
+    const openLiveBtn = document.getElementById('openLiveStreamBtn');
+
+    openEffectsBtn.onclick = () => { modal.style.display = 'flex'; initPreviewStream(); };
+    openLiveBtn.onclick = () => { modal.style.display = 'flex'; initPreviewStream(); };
+    closeModal.onclick = () => { modal.style.display = 'none'; stopMediaTracks(); };
+
+    let previewActive = false;
+    async function initPreviewStream() {
+        if(previewActive) return;
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            liveVideoElement.srcObject = stream;
+            mediaStream = stream;
+            previewActive = true;
+        } catch(err) { console.warn("câmera não disponível", err); alert("Permissão de câmera/mic necessária para efeitos/Live."); }
+    }
+    function stopMediaTracks() {
+        if(mediaStream) {
+            mediaStream.getTracks().forEach(track => track.stop());
+            mediaStream = null;
+            liveVideoElement.srcObject = null;
+            previewActive = false;
+        }
+    }
+
+    // Efeitos de filtro exemplo (simulação via CSS / canvas para preview)
+    const effectBtns = document.querySelectorAll('.effect-btn[data-filter]');
+    effectBtns.forEach(btn => {
+        btn.onclick = () => {
+            const filterVal = btn.getAttribute('data-filter');
+            currentFilter = filterVal;
+            if(filterVal === 'grayscale') liveVideoElement.style.filter = 'grayscale(1)';
+            else if(filterVal === 'sepia') liveVideoElement.style.filter = 'sepia(1)';
+            else if(filterVal === 'brightness') liveVideoElement.style.filter = 'brightness(1.4)';
+            else if(filterVal === 'contrast') liveVideoElement.style.filter = 'contrast(1.5)';
+            else liveVideoElement.style.filter = 'none';
+        };
+    });
+
+    // Gravação de vídeo ao vivo
+    const startVideoRecord = document.getElementById('startVideoRecordBtn');
+    const startAudioRecord = document.getElementById('startAudioRecordBtn');
+    const stopRecord = document.getElementById('stopRecordBtn');
+    startVideoRecord.onclick = async () => {
+        if(!mediaStream) { await initPreviewStream(); }
+        if(mediaStream && !isRecording) {
+            recordedChunks = [];
+            mediaRecorder = new MediaRecorder(mediaStream);
+            mediaRecorder.ondataavailable = (e) => { if(e.data.size > 0) recordedChunks.push(e.data); };
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: 'video/mp4' });
+                const url = URL.createObjectURL(blob);
+                lastUploadedMedia = { type: 'live', url, blob };
+                alert("Gravação de vídeo concluída! Clique em 'Publicar Live' no modal.");
+            };
+            mediaRecorder.start();
+            isRecording = true;
+            alert("Gravando vídeo ao vivo...");
+        }
+    };
+    startAudioRecord.onclick = async () => {
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        const audioRecorder = new MediaRecorder(audioStream);
+        audioRecorder.ondataavailable = (e) => { if(e.data.size) recordedChunks.push(e.data); };
+        audioRecorder.onstop = () => {
+            const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+            const url = URL.createObjectURL(blob);
+            lastUploadedMedia = { type: 'audio', url, blob };
+            alert("Áudio gravado! Publique como postagem de áudio.");
+        };
+        audioRecorder.start();
+        isRecording = true;
+        setTimeout(() => { audioRecorder.stop(); isRecording = false; }, 10000);
+        alert("Gravando áudio por 10 segundos...");
+    };
+    stopRecord.onclick = () => { if(mediaRecorder && isRecording) { mediaRecorder.stop(); isRecording = false; } };
+
+    // Aplicar filtro na última mídia (postagem recente)
+    document.getElementById('applyFilterToUploadBtn').onclick = () => {
+        if(posts.length===0) { alert("Nenhuma postagem para aplicar filtro."); return; }
+        const lastPost = posts[0];
+        if(lastPost.filterApplied === 'none' && currentFilter) {
+            lastPost.filterApplied = currentFilter;
+            renderPosts();
+            alert(`Filtro ${currentFilter} aplicado ao último post!`);
+        } else alert("Selecione um filtro primeiro.");
+    };
+    // Publicar live no feed (última gravação)
+    document.getElementById('postLiveVideoBtn').onclick = () => {
+        if(lastUploadedMedia && (lastUploadedMedia.type === 'live' || lastUploadedMedia.type === 'audio')) {
+            const caption = "🔴 Transmissão ao vivo direto do estúdio";
+            const newPost = { id: Date.now(), type: 'live', src: lastUploadedMedia.url, caption: caption, timestamp: new Date().toLocaleString(), filterApplied: 'none' };
+            posts.unshift(newPost);
+            renderPosts();
+            modal.style.display = 'none';
+            stopMediaTracks();
+        } else { alert("Grave um vídeo/áudio ao vivo primeiro usando os botões do modal."); }
+    };
+
+    // Fechar modal e limpar
+    window.onclick = (e) => { if(e.target === modal) { modal.style.display = 'none'; stopMediaTracks(); } };
+
+    // Inicializar sistema
+    initSamplePosts();
+    renderChatList();
+    addMessage("Ana Silva", "Olá pessoal! Alguém online?");
+    addMessage("Carlos Lima", "Novidades na rede?");
+    addMessage(currentUser, "Acabei de postar um vídeo!");
+</script>
+</body>
+</html>
